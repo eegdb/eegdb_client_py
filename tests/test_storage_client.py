@@ -22,14 +22,13 @@ class FakeStorage:
         self.closed = True
 
     def create_study(self, study):
-        self.study = {**study, "study_id": "101", "num_samples": 3}
-        return "101"
+        self.study = {**study, "num_samples": 3}
 
     def list_studies(self):
-        return ["101"]
+        return [self.study["study_id"]]
 
     def get_study(self, study_id):
-        assert study_id == "101"
+        assert study_id == self.study["study_id"]
         return dict(self.study)
 
     def update_study(self, study):
@@ -64,17 +63,17 @@ def test_embedded_client_adapts_storage_api(monkeypatch, tmp_path):
             [{"channel_id": 0, "label": "Cz", "sample_rate": 2, "data_type": DT_INT16}],
             {"lab": "lab-a"},
         )
-        assert study_id == "101"
+        assert study_id == client.get_study(study_id)["study_id"]
         assert client.is_connected
         assert client.list_studies()[0]["num_channels"] == 1
-        assert client.search_studies({"lab": "lab-a"})[0]["study_id"] == "101"
+        assert client.search_studies({"lab": "lab-a"})[0]["study_id"] == study_id
 
         client.write_batch(study_id, 0, DT_INT16, 0, np.array([1, -2, 3], dtype=np.int16))
         start, values = client.read_batch(study_id, 0, DT_INT16, 0, 3)
         assert start == 0
         np.testing.assert_array_equal(values, [1, -2, 3])
 
-        client.write_events_json(study_id, [Event(onset=100, type="marker", code="A")])
+        client.write_events(study_id, [Event(onset=100, type="marker", code="A")])
         assert client.read_events(study_id)[0].code == "A"
         client.flush_study(study_id)
 

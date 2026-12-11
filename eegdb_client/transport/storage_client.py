@@ -23,8 +23,7 @@ class EEGDBStorageClient:
         self.path = Path(path).expanduser().resolve()
         self.library_path = library_path
         self._storage: Any = None
-        # Retain the checkpoint fields used by existing resumable uploads. The
-        # resolved path is the embedded equivalent of a remote database target.
+        # The resolved path identifies the target for resumable uploads.
         self.host = "local"
         self.port = 0
         self.database = str(self.path)
@@ -79,7 +78,8 @@ class EEGDBStorageClient:
             study["source_file"] = source_file
         if acquisition_metadata is not None:
             study["acquisition_metadata"] = acquisition_metadata
-        study_id = str(self._store().create_study(study) or study["study_id"])
+        self._store().create_study(study)
+        study_id = study["study_id"]
         if acquisition_metadata is not None and not self.get_study(study_id).get("acquisition_metadata"):
             raise RuntimeError(f"storage did not preserve acquisition metadata for Study {study_id}")
         return study_id
@@ -182,7 +182,7 @@ class EEGDBStorageClient:
     def read_compressed_batch(self, *_: Any, **__: Any):
         raise ValueError("compressed transfer is only available with the TCP backend")
 
-    def write_events_json(self, study_id: str, events: List[Event]) -> None:
+    def write_events(self, study_id: str, events: List[Event]) -> None:
         self._store().append_events(study_id, [event.to_dict() for event in events])
 
     def read_events(

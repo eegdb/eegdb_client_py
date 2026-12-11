@@ -202,7 +202,7 @@ class EEGDBTCPClient:
         start_index: int,
         data: Union[np.ndarray, List],
     ) -> None:
-        arr = np.asarray(data, dtype=self._numpy_dtype(data_type))
+        arr = np.asarray(data, dtype=numpy_dtype(data_type))
         response = self._exchange(
             protocol.Envelope(
                 write_batch_request=protocol.WriteBatchRequest(
@@ -229,10 +229,6 @@ class EEGDBTCPClient:
         )
         if not response.HasField("write_events_response"):
             raise TCPError(0, f"unexpected response {response.WhichOneof('body')}")
-
-    def write_events_json(self, study_id: str, events: List[Event]) -> None:
-        """Compatibility name retained for upload pipelines; transport is Protobuf."""
-        self.write_events(study_id, events)
 
     def flush_study(self, study_id: str) -> None:
         response = self._exchange(
@@ -325,7 +321,7 @@ class EEGDBTCPClient:
         if not response.HasField("read_batch_response"):
             raise TCPError(0, f"unexpected response {response.WhichOneof('body')}")
         batch = response.read_batch_response
-        dtype = np.dtype(self._numpy_dtype(batch.data_type)).newbyteorder("<")
+        dtype = np.dtype(numpy_dtype(batch.data_type)).newbyteorder("<")
         values = np.frombuffer(batch.samples_le, dtype=dtype, count=batch.sample_count).copy()
         return batch.start_index, values
 
@@ -411,7 +407,7 @@ class EEGDBTCPClient:
                 chunks.append(values)
                 start += len(values)
         if not chunks:
-            return np.array([], dtype=self._numpy_dtype(data_type))
+            return np.array([], dtype=numpy_dtype(data_type))
         return np.concatenate(chunks)
 
     def _exchange(self, envelope: protocol.Envelope) -> protocol.Envelope:
@@ -513,11 +509,6 @@ class EEGDBTCPClient:
                 raise ConnectionError("connection closed")
             data.extend(chunk)
         return bytes(data)
-
-    @staticmethod
-    def _numpy_dtype(data_type: int) -> np.dtype:
-        """Backward-compatible alias for the public transport dtype helper."""
-        return numpy_dtype(data_type)
 
     @staticmethod
     def _validate_read_count(sample_count: int) -> None:

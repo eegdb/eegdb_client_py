@@ -157,7 +157,7 @@ def _upload_source_file(
             existing = client.read_events(study_id)
             missing = _missing_events(source.events, existing)
         if missing:
-            client.write_events_json(study_id, missing)
+            client.write_events(study_id, missing)
         if checkpoint is not None:
             checkpoint.events_complete = True
             checkpoint.save(checkpoint_file)

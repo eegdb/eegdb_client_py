@@ -1,16 +1,16 @@
 # eegdb_client_py
 
-面向 [EEGDB](https://github.com/eegdb/eegdb) 的 Python 命令行、桌面和 Notebook 客户端。支持上传 EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF，下载 EDF/FIF/NPZ，以及查询事件、Epoch 和质量信息。
+面向 [EEGDB](https://github.com/eegdb/eeg-db) 的 Python 命令行、桌面和 Notebook 客户端。支持 EEG 与 MEG（FIF）数据，上传 EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF，下载 EDF/FIF/NPZ，以及查询事件、Epoch 和质量信息。
 
-Python CLI, desktop GUI, and notebook client for [EEGDB](https://github.com/eegdb/eegdb). Upload EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF, download EDF/FIF/NPZ, and query events, epochs, and quality.
+Python CLI, desktop GUI, and notebook client for [EEGDB](https://github.com/eegdb/eeg-db). Supports EEG and MEG (FIF) data. Upload EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF, download EDF/FIF/NPZ, and query events, epochs, and quality.
 
 <a id="install-from-source"></a>
 
 ## 从源码安装 / Install from source
 
-需要 Python 3.10 或更新版本。远程命令连接已运行的 [EEGDB 服务端](https://github.com/eegdb/eegdb)。本地 TLS 证书、管理员账户和合成 EDF 文件的准备步骤见服务端快速开始。
+需要 Python 3.10 或更新版本。远程命令连接已运行的 [EEGDB 服务端](https://github.com/eegdb/eeg-db)。本地 TLS 证书、管理员账户和合成 EDF 文件的准备步骤见服务端快速开始。
 
-Use Python 3.10 or newer. Remote commands connect to a running [EEGDB server](https://github.com/eegdb/eegdb). See its quickstart for a local TLS certificate, administrator account, and synthetic EDF file.
+Use Python 3.10 or newer. Remote commands connect to a running [EEGDB server](https://github.com/eegdb/eeg-db). See its quickstart for a local TLS certificate, administrator account, and synthetic EDF file.
 
 ```bash
 python -m venv .venv
@@ -273,7 +273,7 @@ The Windows installer script is `scripts/eegdb_client.iss`. The standalone app i
 
 ## 相关项目 / Related
 
-- [EEGDB server](https://github.com/eegdb/eegdb)
+- [EEGDB server](https://github.com/eegdb/eeg-db)
 - [eegdb-codec](https://github.com/eegdb/eegdb-codec)
 - [eegdb-storage](https://github.com/eegdb/eegdb-storage)
 - [go-edflib](https://github.com/eegdb/go-edflib)

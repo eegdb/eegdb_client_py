@@ -26,15 +26,11 @@ class UploadClient:
     def read_events(self, study_id):
         return []
 
-    def write_events_json(self, study_id, events):
+    def write_events(self, study_id, events):
         return None
 
 
 class DownloadClient:
-    @staticmethod
-    def _numpy_dtype(data_type):
-        return np.int16
-
     def __init__(self) -> None:
         self.requests: list[tuple[int, int]] = []
 
