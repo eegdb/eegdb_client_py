@@ -37,6 +37,7 @@ class TransferClient(Protocol):
         channels: List[Dict[str, Any]],
         attrs: Optional[Dict[str, Any]] = None,
         source_file: Optional[Dict[str, Any]] = None,
+        acquisition_metadata: Optional[Dict[str, Any]] = None,
     ) -> str: ...
 
     def get_study(self, study_id: str) -> Dict[str, Any]: ...

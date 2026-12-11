@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, List
 
 import numpy as np
@@ -27,6 +28,13 @@ def write_npz_from_study(
         "sample_rates": np.asarray([float(ch.get("sample_rate", 0.0)) for ch in channels], dtype=np.float64),
         "data_types": np.asarray([int(ch.get("data_type", 0)) for ch in channels], dtype=np.uint8),
     }
+
+    if study.get("acquisition_metadata") is not None:
+        arrays["acquisition_metadata_json"] = np.asarray(
+            json.dumps(study["acquisition_metadata"], allow_nan=False)
+        )
+        arrays["channel_types"] = np.asarray([str(ch.get("type", "")) for ch in channels])
+        arrays["units"] = np.asarray([str(ch.get("unit", "")) for ch in channels])
 
     for ch in channels:
         ch_id = int(ch["channel_id"])

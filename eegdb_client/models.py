@@ -125,6 +125,7 @@ class SourceFile:
     channel_lengths: Dict[int, int] = field(default_factory=dict)
     channel_reader: Optional[Callable[[int, int, int], np.ndarray]] = None
     close_callback: Optional[Callable[[], None]] = None
+    acquisition_metadata: Optional[Dict[str, Any]] = None
 
     def channel_length(self, channel_id: int) -> int:
         if channel_id in self.channel_lengths:

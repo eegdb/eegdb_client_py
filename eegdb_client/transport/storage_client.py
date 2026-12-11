@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
+from uuid import uuid4
 
 import numpy as np
 
@@ -66,15 +67,22 @@ class EEGDBStorageClient:
         channels: List[Dict[str, Any]],
         attrs: Optional[Dict[str, Any]] = None,
         source_file: Optional[Dict[str, Any]] = None,
+        acquisition_metadata: Optional[Dict[str, Any]] = None,
     ) -> str:
         study: Dict[str, Any] = {
+            "study_id": uuid4().hex,
             "name": name,
             "channels": channels,
             "attributes": attrs or {},
         }
         if source_file:
             study["source_file"] = source_file
-        return str(self._store().create_study(study))
+        if acquisition_metadata is not None:
+            study["acquisition_metadata"] = acquisition_metadata
+        study_id = str(self._store().create_study(study) or study["study_id"])
+        if acquisition_metadata is not None and not self.get_study(study_id).get("acquisition_metadata"):
+            raise RuntimeError(f"storage did not preserve acquisition metadata for Study {study_id}")
+        return study_id
 
     def list_studies(self) -> List[Dict[str, Any]]:
         store = self._store()
@@ -97,7 +105,12 @@ class EEGDBStorageClient:
     def search_studies(self, attrs: Dict[str, str]) -> List[Dict[str, Any]]:
         def matches(study: Dict[str, Any]) -> bool:
             values = study.get("attributes") or {}
-            return all(str(values.get(key, "")) == str(value) for key, value in attrs.items())
+            modalities = (study.get("acquisition_metadata") or {}).get("modalities", [])
+            return all(
+                value in modalities if key == "acquisition_modality"
+                else str(values.get(key, "")) == str(value)
+                for key, value in attrs.items()
+            )
 
         return [study for study in self.list_studies() if matches(study)]
 

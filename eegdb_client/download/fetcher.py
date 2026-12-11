@@ -46,6 +46,9 @@ def download_study(
     if not channels:
         raise ValueError("study has no channels")
 
+    is_meg = any(ch.get("type") in {"mag", "grad", "ref_meg"} for ch in channels)
+    if is_meg and fmt.lower() in {"edf", "bdf"}:
+        raise ValueError("MEG export requires FIF or NPZ to preserve magnetic units")
     codec = None
     codec_id = parse_block_codec(block_codec)
     if local_decode:
@@ -96,9 +99,10 @@ def download_study(
         if ext == "npz":
             write_npz_from_study(output_path, study, channel_data, events)
         elif ext == "fif":
-            if not output_path.endswith("_eeg.fif"):
+            suffix = "_meg.fif" if is_meg else "_eeg.fif"
+            if not output_path.endswith(suffix):
                 root, _ = os.path.splitext(output_path)
-                output_path = root + "_eeg.fif"
+                output_path = root + suffix
             write_fif_from_study(output_path, study, channel_data, events)
         else:
             write_edf_from_study(output_path, study, channel_data, events, file_type=ext)

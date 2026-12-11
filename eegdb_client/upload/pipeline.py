@@ -83,12 +83,17 @@ def _upload_source_file(
     if resume and checkpoint_file.is_file():
         checkpoint = UploadCheckpoint.load(checkpoint_file)
         checkpoint.validate(source.path, client)
-        client.get_study(checkpoint.study_id)
+        existing = client.get_study(checkpoint.study_id)
+        if source.acquisition_metadata is not None and not existing.get("acquisition_metadata"):
+            raise ValueError("MEG checkpoint refers to a Study without acquisition metadata; upload without resume")
         study_id = checkpoint.study_id
         if on_progress:
             on_progress(f"Resuming study {study_id}", 0.05)
     else:
-        study_id = client.create_study(source.name, channels, attrs_dict, source_file=source_meta)
+        create_options = {"source_file": source_meta}
+        if source.acquisition_metadata is not None:
+            create_options["acquisition_metadata"] = source.acquisition_metadata
+        study_id = client.create_study(source.name, channels, attrs_dict, **create_options)
         if resume:
             identity = source_identity(source.path)
             checkpoint = UploadCheckpoint(

@@ -171,6 +171,7 @@ class EEGDBTCPClient:
         channels: List[Dict[str, Any]],
         attrs: Optional[Dict[str, Any]] = None,
         source_file: Optional[Dict[str, Any]] = None,
+        acquisition_metadata: Optional[Dict[str, Any]] = None,
     ) -> str:
         response = self._exchange(
             protocol.Envelope(
@@ -179,12 +180,19 @@ class EEGDBTCPClient:
                     channels=[self._channel_to_proto(channel) for channel in channels],
                     attributes=self._attrs_to_proto(attrs or {}),
                     source_file=self._source_to_proto(source_file) if source_file else None,
+                    acquisition_metadata_json=(
+                        json.dumps(acquisition_metadata, allow_nan=False).encode()
+                        if acquisition_metadata is not None else b""
+                    ),
                 )
             )
         )
         if not response.HasField("create_study_response"):
             raise TCPError(0, f"unexpected response {response.WhichOneof('body')}")
-        return response.create_study_response.study.study_id
+        study = response.create_study_response.study
+        if acquisition_metadata is not None and not study.acquisition_metadata_json:
+            raise TCPError(0, f"server did not preserve acquisition metadata for Study {study.study_id}")
+        return study.study_id
 
     def write_batch(
         self,
@@ -669,6 +677,8 @@ class EEGDBTCPClient:
             "num_samples": value.num_samples,
             "created_at_unix_ms": value.created_at_unix_ms,
             "updated_at_unix_ms": value.updated_at_unix_ms,
+            **({"acquisition_metadata": json.loads(value.acquisition_metadata_json)}
+               if value.acquisition_metadata_json else {}),
         }
 
 

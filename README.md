@@ -277,3 +277,14 @@ The Windows installer script is `scripts/eegdb_client.iss`. The standalone app i
 - [eegdb-codec](https://github.com/eegdb/eegdb-codec)
 - [eegdb-storage](https://github.com/eegdb/eegdb-storage)
 - [go-edflib](https://github.com/eegdb/go-edflib)
+
+
+## 脑磁 FIF / MEG FIF
+
+远程 TCP 和本地存储都支持含磁强计、梯度计和同步 EEG 或触发通道的 FIF。MEG 录音按 MNE 读出的物理值保存为 FLOAT64，磁强计和梯度计分别使用 T 和 T/m。用 `upload` 导入，以 `download STUDY_ID -f fif -o recording_meg.fif` 导出。NPZ 也会保存通道类型、单位和采集元数据。
+
+Both remote TCP and embedded storage accept FIF recordings containing magnetometers, gradiometers, and synchronized EEG or trigger channels. MEG recordings preserve MNE's physical values as FLOAT64, using T for magnetometers and T/m for gradiometers. Import with `upload` and export with `download STUDY_ID -f fif -o recording_meg.fif`. NPZ exports also include channel types, units, and acquisition metadata.
+
+导出的 FIF 保留采样、注释、线圈类型、传感器位置和方向、坏道、头部数字化点及设备到头坐标变换。原始厂商文件、SSP 投影和补偿矩阵需要独立归档。
+
+The exported FIF preserves samples, annotations, coil types, sensor positions and orientations, bad channels, digitization points, and the device-to-head transform. Archive the original files separately when vendor fields, SSP projectors, or compensation matrices are required.
