@@ -1,9 +1,14 @@
 # eegdb_client_py
 
-Python CLI, desktop GUI, and notebook client for [EEGDB](https://github.com/eegdb/eegdb). Upload EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF,
-download EDF/FIF/NPZ, and query events, epochs, and quality.
+面向 [EEGDB](https://github.com/eegdb/eegdb) 的 Python 命令行、桌面和 Notebook 客户端。支持上传 EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF，下载 EDF/FIF/NPZ，以及查询事件、Epoch 和质量信息。
 
-## Install from source
+Python CLI, desktop GUI, and notebook client for [EEGDB](https://github.com/eegdb/eegdb). Upload EDF/BDF/FIF/Curry/BrainVision/EEGLAB/XDF, download EDF/FIF/NPZ, and query events, epochs, and quality.
+
+<a id="install-from-source"></a>
+
+## 从源码安装 / Install from source
+
+需要 Python 3.10 或更新版本。远程命令连接已运行的 [EEGDB 服务端](https://github.com/eegdb/eegdb)。本地 TLS 证书、管理员账户和合成 EDF 文件的准备步骤见服务端快速开始。
 
 Use Python 3.10 or newer. Remote commands connect to a running [EEGDB server](https://github.com/eegdb/eegdb). See its quickstart for a local TLS certificate, administrator account, and synthetic EDF file.
 
@@ -17,32 +22,43 @@ python -m pip install '.[gui]'
 python -m pip install -e '.[gui,dev]'
 ```
 
+在 Windows PowerShell 中，使用 `.venv\Scripts\Activate.ps1` 激活环境。需要 Arrow IPC 支持时安装 `arrow` 可选依赖。嵌入式存储需要安装下文所述的兼容平台 wheel。
+
 On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. Add the `arrow` extra for Arrow IPC support. For embedded storage, install a compatible platform wheel as described below.
 
-## License
+<a id="license"></a>
+
+## 许可证 / License
+
+客户端源码采用 [Apache-2.0](LICENSE) 许可。可选桌面界面依赖 PyQt6 和 PyQt6-Fluent-Widgets。分发包含这些依赖的桌面程序时，应记录适用的第三方许可，并按相关条款提供许可声明和对应源码。包含单独安装的 codec 时，应附带 [WavPack 许可声明](THIRD_PARTY_LICENSES/WAVPACK-LICENSE)。
 
 The client source uses [Apache-2.0](LICENSE). The optional desktop interface uses PyQt6 and PyQt6-Fluent-Widgets. Before distributing a combined desktop bundle, document the applicable third-party licenses and provide their notices and corresponding source as required by the applicable terms. For a bundle that includes a separately installed codec, include the [WavPack notice](THIRD_PARTY_LICENSES/WAVPACK-LICENSE).
 
-## Desktop GUI
+<a id="desktop-gui"></a>
 
-The GUI is a Fluent side-nav app with Connect, Upload, Browse, and Review pages.
-Review plots a channel window with quality overlays, previews PSD and ERP
-results, edits the complete event table, runs the server quality scan, and
-records, reviews, corrects, or deletes quality annotations. Browse can edit
-Study metadata or delete a Study after confirmation.
+## 桌面图形界面 / Desktop GUI
+
+桌面端使用 Fluent 风格侧边导航，包含连接、上传、浏览和复核页面。复核页显示带质量标注的通道窗口，预览 PSD 和 ERP 结果，编辑完整事件表，运行服务端质量扫描，并支持记录、复核、修正和删除质量标注。浏览页可修改 Study 元数据，并在确认后删除 Study。
+
+The GUI is a Fluent side-nav app with Connect, Upload, Browse, and Review pages. Review plots a channel window with quality overlays, previews PSD and ERP results, edits the complete event table, runs the server quality scan, and records, reviews, corrects, or deletes quality annotations. Browse can edit Study metadata or delete a Study after confirmation.
 
 ```bash
 eegdb-client-gui
 ```
 
-Connect to your EEGDB host, pick a file, set study attributes, then upload or
-download. Host, port, database, and username are remembered with `QSettings`;
-the account password is not saved.
+连接到您的 EEGDB 主机, 选择一个文件, 设置研究属性, 然后上传或下载。 主机、 端口、 数据库和用户名会被 `QSettings` 记住; 账户密码没有保存 。
 
-When server auth is enabled, fill in the global account username and password.
-The client logs in over HTTPS, then uses the short-lived token on the TLS TCP connection.
+Connect to your EEGDB host, pick a file, set study attributes, then upload or download. Host, port, database, and username are remembered with `QSettings`; the account password is not saved.
 
-## CLI
+当服务器认证被启用时, 请填写全局账户用户名和密码。 客户端在 HTTPS 上登录, 然后在 TLS TCP 连接上使用短寿命的符号 。
+
+When server auth is enabled, fill in the global account username and password. The client logs in over HTTPS, then uses the short-lived token on the TLS TCP connection.
+
+<a id="cli"></a>
+
+## 命令行 / CLI
+
+这些 Bash 示例使用服务器快速启动及其开发证书。 对于远程服务器, 请设置主机 HTTPS 端点, 并设置与您的部署匹配的账户 。
 
 These Bash examples use the server quickstart and its development certificate. For a remote server, set the host, HTTPS endpoint, and account to match your deployment.
 
@@ -62,37 +78,39 @@ eegdb download "$STUDY_ID" -o out.edf
 unset EEGDB_PASSWORD
 ```
 
+运行 `eegdb-client --help` 以获取目录, BIDS, LSL 和多研究导出命令 。
+
 Run `eegdb-client --help` for directory, BIDS, LSL, and multi-study export commands.
 
-Uploads are resumable by default. The client records a local checkpoint after
-each complete time window and reuses the partial server Study when the same
-file and target are retried. Use `--no-resume` to start without recovery, or
-`--checkpoint PATH` to choose the single-file upload checkpoint location.
-`import-dir` continues after individual failures; rerunning the same command
-resumes incomplete files.
+上传默认支持断点续传。每个完整时间窗口成功后，客户端保存本地检查点。对相同文件和目标重试时，会继续使用服务端尚未完成的 Study。使用 `--no-resume` 从头上传，或使用 `--checkpoint PATH` 指定单文件检查点位置。`import-dir` 在个别文件失败后会继续处理其他文件，重新运行相同命令可续传未完成的文件。
+
+Uploads are resumable by default. The client records a local checkpoint after each complete time window and reuses the partial server Study when the same file and target are retried. Use `--no-resume` to start without recovery, or `--checkpoint PATH` to choose the single-file upload checkpoint location. `import-dir` continues after individual failures; rerunning the same command resumes incomplete files.
+
+下载默认使用服务端解码。部署方单独提供兼容的 `eegdb_codec` Python 包后，可使用 `--local-decode`。当前 codec 仓库提供 Go API 和 C 解码 ABI。本地解码模式下，`--codec` 可选择 `lz4`、`zstd`、`flac`、`wavpack`、`fast`、`balanced` 或 `smallest`，用于设置服务端批次编码。
 
 Downloads use server-side decoding by default. `--local-decode` is available for deployments that supply a compatible `eegdb_codec` Python package separately. The current codec repository ships a Go API and a C decoder ABI. In local-decode mode, `--codec` sets the server batch encoding to one of `lz4`, `zstd`, `flac`, `wavpack`, `fast`, `balanced`, or `smallest`.
 
-Supported upload formats: `.edf`, `.bdf`, `.fif`, BrainVision (`.vhdr`),
-EEGLAB (`.set`), XDF (`.xdf`), and Curry (`.cdt`, `.ceo`, `.dap`, `.rs3`,
-`.rs4`). `import-bids` discovers BIDS EEG recordings, maps filename entities
-to Study attributes, and imports the matching `events.tsv` annotations.
-`upload-lsl` resolves an LSL stream by name or type, captures a bounded segment,
-and uploads it as a Study.
+支持的上传格式 : `.edf` ,  `.bdf` ,  `.fif` 大脑视觉( `.vhdr` ),EEGLAB(英语: `.set` ),XDF (英语: `.xdf` )和咖喱(Curry) `.cdt` ,  `.ceo` ,  `.dap` ,  `.rs3` ,  `.rs4` ).  `import-bids` 发现 BIDS EEG 录音, 将文件名实体映射为研究属性, 并导入匹配 `events.tsv` 说明。 `upload-lsl` 按名称或类型解析 LSL 流,抓取有界限的片段,并上传为研究.
 
-Uploads read signal windows on demand. Downloads stage batches in temporary
-disk-backed arrays before writing the selected format, so transfer memory usage
-does not grow with the full recording size. Downloads therefore need temporary
-disk space roughly equal to the uncompressed signal data.
+Supported upload formats: `.edf`, `.bdf`, `.fif`, BrainVision (`.vhdr`), EEGLAB (`.set`), XDF (`.xdf`), and Curry (`.cdt`, `.ceo`, `.dap`, `.rs3`, `.rs4`). `import-bids` discovers BIDS EEG recordings, maps filename entities to Study attributes, and imports the matching `events.tsv` annotations. `upload-lsl` resolves an LSL stream by name or type, captures a bounded segment, and uploads it as a Study.
 
-FLOAT channels are uploaded as-is over TCP. Compression, including `uv0.1`
-lossy FLOAT compression, is configured on the EEGDB server.
+需要时上传读取信号窗口。 在写入所选格式之前, 在临时磁盘备份的阵列中下载舞台批次, 因此传输内存使用不会随着全记录大小的增长而增长。 因此, 下载需要与未压缩信号数据大致相等的临时磁盘空间 。
 
-Common options: `--host`, `--port`, `--database`, `--http-url`, `--username`,
-`--password`, and `-v`. Use `--insecure-skip-tls-verify` only with a local
-self-signed development certificate.
+Uploads read signal windows on demand. Downloads stage batches in temporary disk-backed arrays before writing the selected format, so transfer memory usage does not grow with the full recording size. Downloads therefore need temporary disk space roughly equal to the uncompressed signal data.
 
-### Embedded local storage
+FLOAT频道在TCP上以-s方式上传. Compression,包括`uv0.1`损失的FLOAT压缩,被配置在EEGDB服务器上.
+
+FLOAT channels are uploaded as-is over TCP. Compression, including `uv0.1` lossy FLOAT compression, is configured on the EEGDB server.
+
+共同选项 : `--host` ,  `--port` ,  `--database` ,  `--http-url` ,  `--username` ,  `--password` ,以及 `-v` 。使用时 `--insecure-skip-tls-verify` 仅持有本地自签名的开发证书。
+
+Common options: `--host`, `--port`, `--database`, `--http-url`, `--username`, `--password`, and `-v`. Use `--insecure-skip-tls-verify` only with a local self-signed development certificate.
+
+<a id="embedded-local-storage"></a>
+
+### 嵌入式本地存储 / Embedded local storage
+
+使用 [storage Python instructions](https://github.com/eegdb/eegdb-storage/tree/main/bindings/python) 构建平台 wheel并安装到客户端环境中,以使用本地数据库目录 :
 
 Build a platform wheel using the [storage Python instructions](https://github.com/eegdb/eegdb-storage/tree/main/bindings/python) and install it into the client environment to use a local database directory:
 
@@ -104,29 +122,33 @@ read -rp "Study ID from upload: " STUDY_ID
 eegdb-client --backend local --storage-path ./recording-db download "$STUDY_ID" -o out.npz -f npz
 ```
 
-A local storage directory is process-exclusive. Do not open a directory that
-is currently in use by an EEGDB server or another client process. Embedded mode
-does not use server authentication. `--local-decode` is TCP-only because local
-reads are already decoded by the storage library.
+本地数据库目录应由单个进程独占使用。打开前确认 EEGDB 服务端或其他客户端进程已关闭该目录。嵌入式模式直接访问本地存储。`--local-decode` 适用于 TCP 下载，本地读取已由存储库完成解码。
 
-## Logs
+A local storage directory is process-exclusive. Do not open a directory that is currently in use by an EEGDB server or another client process. Embedded mode does not use server authentication. `--local-decode` is TCP-only because local reads are already decoded by the storage library.
 
-Both the GUI and CLI write rotating logs to the platform user log directory.
-On Linux the default is typically:
+<a id="logs"></a>
+
+## 日志 / Logs
+
+GUI 和 CLI 都将旋转日志写入平台用户日志目录。在 Linux 上,默认通常是:
+
+Both the GUI and CLI write rotating logs to the platform user log directory. On Linux the default is typically:
 
 ```text
 ~/.local/state/EEGDBClient/log/eegdb-client.log
 ```
 
-Use `-v` for debug-level CLI and file logs, or `--log-file PATH` to select a
-different CLI log file. Logs rotate at 5 MiB and retain three backups. Account
-passwords and access tokens are never logged.
+使用 `-v` 来调试级别 CLI 和文件日志, 或者 `--log-file PATH` 来选择不同的 CLI 日志文件。 日志在 5 MiB 旋转并保留三个备份。 账户密码和访问令牌从未被登录 。
 
-## Epoch analysis helper
+Use `-v` for debug-level CLI and file logs, or `--log-file PATH` to select a different CLI log file. Logs rotate at 5 MiB and retain three backups. Account passwords and access tokens are never logged.
 
-`EEGDBEpochs` wraps the server epoch API response as a NumPy tensor shaped
-`(epochs, channels, samples)`, provides averaging, and can convert to
-`mne.EpochsArray`.
+<a id="epoch-analysis-helper"></a>
+
+## Epoch 分析辅助接口 / Epoch analysis helper
+
+`EEGDBEpochs`将服务器的epoc API响应包成一个NumPy lamor形状的`(epochs, channels, samples)`,提供平均值,并可以转换为`mne.EpochsArray`.
+
+`EEGDBEpochs` wraps the server epoch API response as a NumPy tensor shaped `(epochs, channels, samples)`, provides averaging, and can convert to `mne.EpochsArray`.
 
 ```python
 from eegdb_client import EEGDBEpochs
@@ -149,11 +171,13 @@ average = epochs.average()
 mne_epochs = epochs.to_mne()
 ```
 
-You can also use `EEGDBEpochs.from_server(client, ...)` with any client object
-that implements `query_epochs(...)`.
+您也可以使用 `EEGDBEpochs.from_server(client, ...)` 与任何执行 `query_epochs(...)` 的客户对象.
 
-For long recordings, iterate aligned multi-channel chunks and convert only the
-current chunk to Pandas or Arrow:
+You can also use `EEGDBEpochs.from_server(client, ...)` with any client object that implements `query_epochs(...)`.
+
+对于长音录音,斜体对齐多通道块并仅将当前块转换为熊猫或箭头:
+
+For long recordings, iterate aligned multi-channel chunks and convert only the current chunk to Pandas or Arrow:
 
 ```python
 from eegdb_client.analysis import EEGDBTrials
@@ -167,10 +191,15 @@ trials = EEGDBTrials.from_server(client, "STUDY_ID", condition="target")
 trial_frame = trials.to_pandas()
 ```
 
-`eegdb_client.analysis.read_arrow_table(...)` reads the server's Arrow IPC
-channel export when the optional `pyarrow` package is installed.
+`eegdb_client.analysis.read_arrow_table(...)`在安装可选的`pyarrow`软件包时会读取服务器的Arrow IPC通道导出.
 
-## HTTP query helper
+`eegdb_client.analysis.read_arrow_table(...)` reads the server's Arrow IPC channel export when the optional `pyarrow` package is installed.
+
+<a id="http-query-helper"></a>
+
+## HTTP 查询辅助接口 / HTTP query helper
+
+网络上传和下载使用 TCP. 使用 `EEGDBQueryClient` 进行 HTTP 查询。 以下示例需要读取数据库的访问权限 。 使用 CLI 快速启动中的信任设置 。
 
 Network uploads and downloads use TCP. Use `EEGDBQueryClient` for HTTP queries. The following example requires read access to the database. Use the trust settings from the CLI quickstart.
 
@@ -192,20 +221,21 @@ psd = client.query_psd("STUDY_ID", channels=[0, 1], idx_start=0, idx_end=4096)
 
 ```
 
+`replace_events(study_id, events)` 需要写权限，会替换整个事件表，空列表会清空全部事件。编辑时先不带过滤条件读取完整事件表，再提交修改后的完整列表。尝试替换功能时使用测试 Study。`submit_job` 和 `get_job` 需要全局管理员账户。
+
 `replace_events(study_id, events)` requires write access and replaces the entire event table. An empty list clears it. To edit events, fetch the full event table without filters, apply the changes, and submit the complete list. Use a test Study when trying a replacement. `submit_job` and `get_job` require a global administrator account.
 
-## Authentication
+<a id="authentication"></a>
 
-EEGDB uses global accounts and TLS. The client posts the username and password
-to `https://HOST:HTTP_PORT/api/v1/auth/login`, receives a
-short-lived access token, then sends it as `AuthRequest.access_token` on the TLS
-TCP connection. Tokens expire and stop working immediately when the account is
-disabled. User identities are global, while ordinary users receive read or
-write permission per database. Administrators can access every database and
-all process/account-management interfaces. Grant changes affect existing
-tokens immediately.
+## 身份认证 / Authentication
 
-## Build standalone app
+EEGDB使用全局账户和TLS. 客户端将用户名和密码发布到`https://HOST:HTTP_PORT/api/v1/auth/login`, 接收了短寿命访问令牌, 然后在 TLS TCP 连接上作为 `AuthRequest.access_token` 发送. Tokens 过期并停止工作, 当账户被禁用时, 用户身份是全局的, 而普通用户每个数据库都收到读取或写入权限。 管理员可以访问每个数据库和所有进程/ 账户管理接口。 Grant 更改会立即影响现有的令牌 。
+
+EEGDB uses global accounts and TLS. The client posts the username and password to `https://HOST:HTTP_PORT/api/v1/auth/login`, receives a short-lived access token, then sends it as `AuthRequest.access_token` on the TLS TCP connection. Tokens expire and stop working immediately when the account is disabled. User identities are global, while ordinary users receive read or write permission per database. Administrators can access every database and all process/account-management interfaces. Grant changes affect existing tokens immediately.
+
+<a id="build-standalone-app"></a>
+
+## 构建独立桌面程序 / Build standalone app
 
 Linux:
 
@@ -225,10 +255,9 @@ chmod +x scripts/build_macos.sh
 # Output: dist/EEGDBClient.app and dist/EEGDBClient-macos-<arch>.zip
 ```
 
-The macOS script applies an ad-hoc signature by default. Set
-`MACOS_SIGN_IDENTITY` to a Developer ID Application identity for release
-signing; Apple notarization is still required for a warning-free public
-download.
+macOS脚本默认情况下应用了临时的hoc签名. Set `MACOS_SIGN_IDENTITY`为开发者ID应用程序身份进行发布签名;苹果公证仍需要免费公开下载.
+
+The macOS script applies an ad-hoc signature by default. Set `MACOS_SIGN_IDENTITY` to a Developer ID Application identity for release signing; Apple notarization is still required for a warning-free public download.
 
 Windows:
 
@@ -236,12 +265,13 @@ Windows:
 scripts/build_windows.ps1
 ```
 
-The Windows installer script is `scripts/eegdb_client.iss`.
-The standalone app includes the native local decoder when the optional
-`eegdb_codec` wheel is installed at build time; network download remains
-available without it.
+Windows安装器脚本为`scripts/eegdb_client.iss`. 独立应用程序包括在建设时安装可选的`eegdb_codec`轮时的本地解码器;没有它网络下载仍然可用.
 
-## Related
+The Windows installer script is `scripts/eegdb_client.iss`. The standalone app includes the native local decoder when the optional `eegdb_codec` wheel is installed at build time; network download remains available without it.
+
+<a id="related"></a>
+
+## 相关项目 / Related
 
 - [EEGDB server](https://github.com/eegdb/eegdb)
 - [eegdb-codec](https://github.com/eegdb/eegdb-codec)
