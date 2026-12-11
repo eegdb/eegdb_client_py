@@ -1,6 +1,6 @@
 # EEGDB Python 客户端代码调用链
 
-本文聚焦 Python 客户端内部流程。工作区全貌见上级目录的 `PROJECT_STRUCTURE.md`。
+本文说明 Python 客户端的上传、下载、网络调用和 GUI 线程流程。安装与使用见 [项目 README](../README.md)。
 
 ## 1. 入口
 
@@ -16,7 +16,7 @@ CLI/GUI 选择文件
   → readers.edf_reader / fif_reader / cdt_reader
   → models.SourceFile
       ├── ChannelDef 列表
-      ├── 每通道 NumPy 数组
+      ├── 按窗口读取各通道数据
       └── Event 列表
   → upload.pipeline.upload_source_file
   → TCP create_study
@@ -39,7 +39,7 @@ CLI/GUI 选择文件
   → _exchange 校验 request_id/database_id 和 error_response
 ```
 
-连接前先通过对应数据库的 HTTPS 登录接口提交账户密码，取得短期 token。TCP 使用 TLS；发送 handshake 后若服务端要求认证，客户端在 `AuthRequest.access_token` 中提交该 token。
+连接前先通过全局 HTTPS 登录接口提交账户密码，取得短期 token。TCP 使用 TLS；发送 handshake 后若服务端要求认证，客户端在 `AuthRequest.access_token` 中提交该 token。
 
 ## 4. 下载
 
@@ -51,7 +51,7 @@ download.fetcher
   → writers.edf_writer / fif_writer / npz_writer
 ```
 
-本地解码需要安装兄弟仓库 `eegdb-codec` 生成的 Python wheel 或设置 native library 路径。
+下载默认由服务端解码。可选本地解码需要单独提供兼容的 `eegdb_codec` Python 包。
 
 ## 5. HTTP 分析查询
 
