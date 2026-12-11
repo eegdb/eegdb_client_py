@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Benchmark CDT upload with different server import_block_codec values."""
+"""Historical CDT benchmark for legacy servers.
+
+For current EDF/BDF benchmarks, use eegdb-storage/cmd/compare-compression.
+"""
 
 from __future__ import annotations
 
@@ -19,8 +22,6 @@ from eegdb_client.readers import load_source_file
 from eegdb_client.transport.tcp_client import EEGDBTCPClient
 from eegdb_client.upload.pipeline import upload_source_file
 
-EEGDB = Path("/home/qiushui/db/EEGDB")
-CDT = "/mnt/d/EEGData/Control_Sub726/Control_Sub726/Experiment1_ABT/ABT_EEG/Sub726_ABT_EEG.cdt"
 BASE = Path("/tmp/eegdb_codec_bench")
 CODECS = ["lz4", "zstd", "flac", "wavpack", "fast", "balanced", "smallest"]
 BPS = {0x01: 2, 0x02: 4, 0x03: 4, 0x04: 8}
@@ -81,7 +82,7 @@ def stop_server(proc: subprocess.Popen | None) -> None:
             proc.kill()
 
 
-def start_server(codec: str, lossy: str) -> subprocess.Popen:
+def start_server(server_path: Path, codec: str, lossy: str) -> subprocess.Popen:
     BASE.mkdir(parents=True, exist_ok=True)
     if (BASE / "data").exists():
         import shutil
@@ -91,7 +92,7 @@ def start_server(codec: str, lossy: str) -> subprocess.Popen:
     (BASE / "eegdb.yaml").write_text(yaml_for(codec, lossy))
     log = open(BASE / f"server_{codec}_{lossy}.log", "w")
     proc = subprocess.Popen(
-        [str(EEGDB / "bin/eegdb"), "-config", str(BASE / "eegdb.yaml"), "-server", "-server-tcp"],
+        [str(server_path), "-config", str(BASE / "eegdb.yaml"), "-server", "-server-tcp"],
         stdout=log,
         stderr=subprocess.STDOUT,
         start_new_session=True,
@@ -155,8 +156,11 @@ def flush_ms_from_log(study_id: str) -> float | None:
 def main() -> None:
     # Server-side lossy: none | uv1 | uv0.1 | uv0.01 | uv0.001 | dwt | dct
     lossy = sys.argv[1] if len(sys.argv) > 1 else "none"
-    print(f"Loading CDT (server import_lossy_codec={lossy})...", flush=True)
-    source = load_source_file(CDT)
+    if not (recording := os.environ.get("EEGDB_BENCH_RECORDING")):
+        raise SystemExit("Set EEGDB_BENCH_RECORDING to the local input recording.")
+    server_path = Path(os.environ.get("EEGDB_BENCH_SERVER", ROOT.parent / "eeg-db/bin/eegdb")).resolve()
+    print(f"Loading recording (server import_lossy_codec={lossy})...", flush=True)
+    source = load_source_file(recording)
     raw = sum(
         len(source.channel_data[ch.channel_id]) * BPS[ch.data_type]
         for ch in source.channels
@@ -169,7 +173,7 @@ def main() -> None:
         for codec in CODECS:
             print(f"\n=== codec={codec} lossy={lossy} ===", flush=True)
             stop_server(proc)
-            proc = start_server(codec, lossy)
+            proc = start_server(server_path, codec, lossy)
             t0 = time.time()
             attrs = StudyAttrs(lab="codec_bench", paradigm=f"cdt-{lossy}-{codec}", device_type="bench")
             with EEGDBTCPClient("127.0.0.1", 18081, client_name=f"codec-{codec}") as client:

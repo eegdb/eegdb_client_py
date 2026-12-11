@@ -1,22 +1,2 @@
-# Dependencies for eegdb_client_py
-numpy>=1.24
-pandas>=1.5
-pyedflib>=0.1.38
-PyQt6>=6.6
-PyQt6-Fluent-Widgets>=1.11.0
-mne>=1.6
-curryreader>=0.1.0
-protobuf>=6.31.1,<7
-platformdirs>=4.0
-pyxdf>=1.16
-pylsl>=1.16
-
-# Optional: local compressed download decode (--local-decode)
-# Build from sibling eegdb-codec repo:
-#   cd ../eegdb-codec && make codec-wheel
-#   pip install dist/python/eegdb_codec-*.whl
-# eegdb_codec
-
-# Optional: embedded local database access (--backend local)
-# Install the wheel built by ../eegdb-storage/scripts/build_python_wheel.sh
-# eegdb-storage
+# Dependencies for a desktop development checkout. Install from the repository root.
+.[gui]

@@ -11,9 +11,17 @@ def main() -> None:
 
         cli_main()
     else:
-        from .ui.main_window import run_app
+        gui_main()
 
-        run_app()
+
+def gui_main() -> None:
+    try:
+        from .ui.main_window import run_app
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"PyQt6", "qfluentwidgets"}:
+            raise
+        raise SystemExit("Install the GUI dependencies with: python -m pip install 'eegdb-client[gui]'") from exc
+    run_app()
 
 
 if __name__ == "__main__":

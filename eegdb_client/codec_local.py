@@ -57,11 +57,8 @@ class LocalCodec:
             from eegdb_codec import EEGDBCodec, CodecError  # type: ignore
         except ImportError as exc:
             raise ImportError(
-                "eegdb_codec is required for --local-decode. Build and install it:\n"
-                "  cd /path/to/eegdb-codec && make codec-wheel\n"
-                "  pip install dist/python/eegdb_codec-*.whl\n"
-                "Or set EEGDB_CODEC_LIB to libeegdbcodec.so and pip install -e "
-                "eegdb-codec/python"
+                "--local-decode requires a separately installed, compatible eegdb_codec package. "
+                "Omit --local-decode to have the server decode download batches."
             ) from exc
         self._CodecError = CodecError
         self._codec = EEGDBCodec(library_path)

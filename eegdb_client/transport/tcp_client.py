@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 
-from ..models import DT_FLOAT32, DT_FLOAT64, DT_INT16, DT_INT24, DT_INT64, Event
+from ..models import DT_INT16, Event
 from ..protocol.v1 import protocol_pb2 as protocol
 from .base import numpy_dtype
 

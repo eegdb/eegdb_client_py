@@ -14,8 +14,6 @@ dependencies = [
   "numpy>=1.24",
   "pandas>=1.5",
   "pyedflib>=0.1.38",
-  "PyQt6>=6.6",
-  "PyQt6-Fluent-Widgets>=1.11.0",
   "mne>=1.6",
   "curryreader>=0.1.0",
   "protobuf>=6.31.1,<7",
@@ -25,6 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+gui = ["PyQt6>=6.6", "PyQt6-Fluent-Widgets>=1.11.0"]
 arrow = ["pyarrow>=16"]
 embedded = ["eegdb-storage"]
 dev = [
@@ -38,7 +37,7 @@ dev = [
 eegdb-client = "eegdb_client.cli:main"
 
 [project.gui-scripts]
-eegdb-client-gui = "eegdb_client.ui.main_window:run_app"
+eegdb-client-gui = "eegdb_client.__main__:gui_main"
 
 [project.urls]
 Repository = "https://github.com/eegdb/eegdb_client_py"
